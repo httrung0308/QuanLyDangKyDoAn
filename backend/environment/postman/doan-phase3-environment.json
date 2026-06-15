@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Doan Phase 3 - Local Environment",
+    "description": "Postman environment for Phase 03 Course & Topic testing",
+    "schema": "https://schema.getpostman.com/environment/v1.0.0/collection.json"
+  },
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "firebase_api_key",
+      "value": "AIzaSyD6bbrXu2AIkLJK6uh2LLe1NBX5kvyLYj4",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "email",
+      "value": "your-test-email@test.com",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "Test123456",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "idToken",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "uid",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "courseId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "topicId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ]
+}

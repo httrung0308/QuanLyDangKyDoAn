@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: doan-backend-test
+  datasource:
+    url: jdbc:postgresql://localhost:5432/testdb
+    username: test
+    password: test
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+
+server:
+  port: 0
+
+firebase:
+  service-account-path: ./firebase-service-account.json
+  enabled: false
+
+app:
+  cors:
+    allowed-origins: http://localhost:*,https://*.ngrok-free.app,https://*.ngrok.io

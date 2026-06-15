@@ -1,0 +1,177 @@
+{
+  "info": {
+    "name": "Doan Phase 3 - Course & Topic Module",
+    "description": "Test collection for Phase 03 endpoints (Course + Topic CRUD).\n\n## Setup Requirements\n1. Import this collection and doan-phase3-environment.json\n2. **IMPORTANT:** Firebase custom claim `role` must be set for test users:\n   - Go to Firebase Console → Authentication → Users\n   - Click on user → modify custom claims to `{\"role\": \"admin\"}` or `{\"role\": \"lecturer\"}`\n   - Refresh idToken after modifying claims (sign out and sign in again)\n\n## Endpoints Tested\n- Course: List, Create, Read, Update, Delete, Enroll Classes\n- Topic: List, Create, Read, Update, Approve, Reject, Delete\n\n## Notes\n- Anonymous access returns 401 (correct)\n- Role-based filtering works (student sees only enrolled classes, lecturer sees owned, admin sees all)\n- Custom topic workflow: student creates → pending → lecturer approves → approved",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{idToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Anonymous Access Tests",
+      "item": [
+        {
+          "name": "GET /courses (should return 401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Anonymous - 401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/v1/courses" }
+        },
+        {
+          "name": "GET /topics (should return 401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Anonymous - 401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/v1/topics/00000000-0000-0000-0000-000000000001" }
+        }
+      ]
+    },
+    {
+      "name": "2. Course Module",
+      "item": [
+        {
+          "name": "POST /courses (admin creates course)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create course - 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Course has id', () => pm.expect(pm.response.json().data).to.have.property('id'));",
+                  "pm.environment.set('courseId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/courses",
+            "body": { "mode": "raw", "raw": "{\"name\":\"Kỹ thuật lập trình\",\"code\":\"CS101\",\"semester\":\"HK1\",\"academicYear\":\"2025-2026\",\"minGroupSize\":2,\"maxGroupSize\":5,\"allowCustomTopic\":true,\"enrolledClasses\":[\"20CNTT1\",\"20CNTT2\"]}" }
+          }
+        },
+        {
+          "name": "GET /courses",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('List courses - 200', () => pm.response.to.have.status(200));", "pm.test('Has items', () => pm.expect(pm.response.json().data).to.have.property('items'));"] } }],
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/courses" }
+        },
+        {
+          "name": "GET /courses/{id}",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Get course - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/courses/{{courseId}}" } }
+        },
+        {
+          "name": "PATCH /courses/{id}",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Update course - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/courses/{{courseId}}" },
+            "body": { "mode": "raw", "raw": "{\"name\":\"Kỹ thuật lập trình - Updated\",\"allowCustomTopic\":false}" }
+          }
+        },
+        {
+          "name": "POST /courses/{id}/enroll-classes",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Enroll classes - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/courses/{{courseId}}/enroll-classes" },
+            "body": { "mode": "raw", "raw": "{\"classNames\":[\"20CNTT1\",\"20CNTT2\",\"20CNTT3\"]}" }
+          }
+        },
+        {
+          "name": "DELETE /courses/{id}",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Delete course - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/courses/{{courseId}}" } }
+        }
+      ]
+    },
+    {
+      "name": "3. Topic Module",
+      "item": [
+        {
+          "name": "POST /courses/{id}/topics (lecturer creates approved topic)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create topic - 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Topic has id', () => pm.expect(pm.response.json().data).to.have.property('id'));",
+                  "pm.environment.set('topicId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/courses/{{courseId}}/topics" },
+            "body": { "mode": "raw", "raw": "{\"title\":\"Đề tài quản lý sinh viên\",\"description\":\"Xây dựng app\",\"technologies\":[\"Flutter\",\"Firebase\"],\"difficulty\":\"medium\",\"maxGroups\":2}" }
+          }
+        },
+        {
+          "name": "GET /courses/{id}/topics",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('List topics - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/courses/{{courseId}}/topics" } }
+        },
+        {
+          "name": "GET /topics/{id}",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Get topic - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/topics/{{topicId}}" } }
+        },
+        {
+          "name": "PATCH /topics/{id}",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Update topic - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/topics/{{topicId}}" },
+            "body": { "mode": "raw", "raw": "{\"title\":\"Đề tài quản lý sinh viên - v2\"}" }
+          }
+        },
+        {
+          "name": "PATCH /topics/{id}/approve",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Approve topic - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/api/v1/topics/{{topicId}}/approve" } }
+        },
+        {
+          "name": "PATCH /topics/{id}/reject",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Reject topic - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/topics/{{topicId}}/reject" },
+            "body": { "mode": "raw", "raw": "{\"reason\":\"Không phù hợp với khóa học\"}" }
+          }
+        },
+        {
+          "name": "DELETE /topics/{id}",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Delete topic - 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/topics/{{topicId}}" } }
+        }
+      ]
+    },
+    {
+      "name": "4. Error Cases",
+      "item": [
+        {
+          "name": "GET /courses/invalid-uuid (404)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('404 Not Found', () => pm.response.to.have.status(404));"] } }],
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/courses/00000000-0000-0000-0000-000000000001" }
+        },
+        {
+          "name": "POST /courses (duplicate code - 409)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('409 Conflict - duplicate code', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/courses",
+            "body": { "mode": "raw", "raw": "{\"name\":\"Test\",\"code\":\"CS101\",\"semester\":\"HK1\",\"academicYear\":\"2025-2026\"}" }
+          }
+        }
+      ]
+    }
+  ]
+}

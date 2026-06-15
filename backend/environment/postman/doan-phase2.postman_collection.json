@@ -1,0 +1,381 @@
+{
+  "info": {
+    "name": "Doan Phase 2 - Auth & User Module",
+    "description": "Test collection for Spring Boot backend — Phase 02 endpoints (Firebase Auth + /api/v1/users/*).\n\n## Quickstart\n1. Import `doan-phase2.postman_environment.json` as environment.\n2. Select it in top-right dropdown.\n3. Run folder `0. Firebase Auth` → `Sign Up (new student)` OR `Sign In (existing student)`. Test scripts auto-save `idToken`, `uid`, `email` into env.\n4. Run `1. User - Self` → `Register student profile` (must be the first call for a fresh account).\n5. **Important:** Firebase custom claim `role=student` is set server-side but the cached idToken in Postman does NOT contain it. Re-run `Sign In` to pull a fresh idToken → subsequent calls carry the ROLE_STUDENT authority.\n6. Continue with `Get me / Update me / FCM token`.\n\n## Conventions\n- `{{base_url}}` = Spring Boot host (default http://localhost:8080)\n- `{{firebase_api_key}}` = Firebase Web API Key (from lib/firebase_options.dart — Android entry)\n- All protected endpoints use `Authorization: Bearer {{idToken}}` (auto-wired via collection-level auth).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{idToken}}", "type": "string" }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// no-op — per-request scripts handle idToken refresh"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Firebase Auth (Identity Toolkit)",
+      "description": "Call Google Identity Toolkit REST to obtain a Firebase idToken for Postman testing. These bypass the Flutter client so you can hit the Spring Boot API directly.",
+      "item": [
+        {
+          "name": "Sign Up (new student)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('signUp 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returned idToken', () => pm.expect(json.idToken).to.be.a('string'));",
+                  "pm.environment.set('idToken', json.idToken);",
+                  "pm.environment.set('refreshToken', json.refreshToken);",
+                  "pm.environment.set('uid', json.localId);",
+                  "pm.environment.set('email', json.email);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signUp"],
+              "query": [{ "key": "key", "value": "{{firebase_api_key}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"returnSecureToken\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Sign In (existing student)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('signIn 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returned idToken', () => pm.expect(json.idToken).to.be.a('string'));",
+                  "pm.environment.set('idToken', json.idToken);",
+                  "pm.environment.set('refreshToken', json.refreshToken);",
+                  "pm.environment.set('uid', json.localId);",
+                  "pm.environment.set('email', json.email);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [{ "key": "key", "value": "{{firebase_api_key}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"returnSecureToken\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh ID Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('refresh 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('idToken', json.id_token);",
+                  "pm.environment.set('refreshToken', json.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "url": {
+              "raw": "https://securetoken.googleapis.com/v1/token?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["securetoken", "googleapis", "com"],
+              "path": ["v1", "token"],
+              "query": [{ "key": "key", "value": "{{firebase_api_key}}" }]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "refresh_token" },
+                { "key": "refresh_token", "value": "{{refreshToken}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Test User (cleanup)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:delete?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:delete"],
+              "query": [{ "key": "key", "value": "{{firebase_api_key}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{idToken}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. User - Self (authenticated student)",
+      "item": [
+        {
+          "name": "Register student profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('status=success', () => pm.expect(body.status).to.eql('success'));",
+                  "pm.test('role=STUDENT', () => pm.expect(body.data.role).to.eql('STUDENT'));",
+                  "pm.environment.set('userId', body.data.id);",
+                  "console.log('Re-run Sign In to refresh idToken with role=student claim.');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mssv\": \"{{mssv}}\",\n  \"displayName\": \"Nguyễn Văn Test\",\n  \"dob\": \"2003-05-12\",\n  \"faculty\": \"Công nghệ thông tin\",\n  \"className\": \"CNTT-K45\",\n  \"academicYear\": \"2021-2025\",\n  \"phone\": \"0912345678\",\n  \"avatarUrl\": \"\",\n  \"idToken\": \"{{idToken}}\"\n}"
+            },
+            "description": "Public endpoint (idToken lives in body). Server hard-codes role=STUDENT and sets Firebase custom claim.\n\nIdempotent: calling again with the same uid updates profile. Returns 409 ROLE_CONFLICT if uid is already LECTURER/ADMIN."
+          }
+        },
+        {
+          "name": "Get me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('data.id = uid', () => pm.expect(body.data.id).to.eql(pm.environment.get('uid')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update me (partial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "me"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Nguyễn Văn Updated\",\n  \"phone\": \"0987654321\",\n  \"className\": \"CNTT-K45-B\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register/rotate FCM token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me/fcm-token",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "me", "fcm-token"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcmToken\": \"test-fcm-token-xyz-123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. User - Admin / Lecturer",
+      "description": "Requires idToken with role=admin or role=lecturer claim. For Phase 02 seed the admin via Firebase Console + manual INSERT (see phase-02 doc) or a Spring Boot CommandLineRunner.",
+      "item": [
+        {
+          "name": "List users (paged)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users?page=0&size=20&role=STUDENT",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "role", "value": "STUDENT", "description": "STUDENT | LECTURER | ADMIN | omit to list all" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get user by id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{userId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "{{userId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Negative / Error cases",
+      "item": [
+        {
+          "name": "No bearer → 401 UNAUTHORIZED",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "me"]
+            }
+          }
+        },
+        {
+          "name": "Student calls list → 403 ACCESS_DENIED",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/users?page=0&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "description": "Expected: HTTP 403, ApiResponse code=ACCESS_DENIED. Reproduces the success criterion in phase-02 doc."
+          }
+        },
+        {
+          "name": "Register with invalid MSSV → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "users", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mssv\": \"123\",\n  \"displayName\": \"Bad MSSV\",\n  \"dob\": \"2003-01-01\",\n  \"faculty\": \"CNTT\",\n  \"className\": \"CNTT-K45\",\n  \"academicYear\": \"2021-2025\",\n  \"idToken\": \"{{idToken}}\"\n}"
+            },
+            "description": "MSSV phải đúng 10 chữ số. Kỳ vọng: 400 VALIDATION_ERROR."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Health / Docs",
+      "item": [
+        {
+          "name": "Actuator health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "OpenAPI docs",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v3/api-docs",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "api-docs"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

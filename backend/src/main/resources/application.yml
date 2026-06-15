@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: doan-backend
+  profiles:
+    active: local
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5436}/${POSTGRES_DB:doan}
+    username: ${POSTGRES_USER:doan}
+    password: ${POSTGRES_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  web:
+    error:
+      include-binding-errors: always
+      include-message: always
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: alpha
+    tagsSorter: alpha
+
+firebase:
+  service-account-path: ./firebase-service-account.json
+  enabled: true
+
+app:
+  cors:
+    allowed-origins: http://localhost:*,https://*.ngrok-free.app,https://*.ngrok.io

@@ -1,0 +1,39 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validDocumentUpload() {
+      return request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'application/pdf|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.openxmlformats-officedocument.presentationml.presentation|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|text/plain|image/jpeg|image/png|application/zip'
+        );
+    }
+
+    // Membership and attachment metadata are validated by the REST backend.
+    match /groups/{groupId}/documents/{fileName} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validDocumentUpload();
+      allow delete: if signedIn();
+    }
+
+    // Topic attachment creation/deletion is also finalized through REST.
+    match /topics/{topicId}/attachments/{fileName} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validDocumentUpload();
+      allow delete: if signedIn();
+    }
+
+    match /avatars/{userId}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png');
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+  }
+}

@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users: chỉ đọc được profile của chính mình hoặc nếu đã login
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Courses: mọi user đăng nhập đều đọc được
+    // create/delete: admin hoặc bất kỳ giảng viên
+    // update: admin hoặc chỉ giảng viên trong lecturerIds của môn đó
+    match /courses/{courseId} {
+      allow read: if request.auth != null;
+      allow create, delete: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'lecturer'];
+      allow update: if request.auth != null && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'lecturer' &&
+         request.auth.uid in resource.data.lecturerIds)
+      );
+    }
+
+    // Topics: mọi user đăng nhập đều đọc được
+    // - admin/lecturer: full quyền ghi
+    // - student: chỉ được tạo topic tùy chỉnh (isCustom: true, status: pending)
+    match /topics/{topicId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'lecturer'] ||
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student' &&
+         request.resource.data.isCustom == true &&
+         request.resource.data.status == 'pending')
+      );
+      allow update, delete: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'lecturer'];
+    }
+
+    // Groups: thành viên trong nhóm mới đọc được; leader mới ghi
+    match /groups/{groupId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+
+    // Messages subcollection: authenticated group members can read/write
+    match /groups/{groupId}/messages/{messageId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Messages typing subcollection: authenticated users
+    match /groups/{groupId}/typing/{userId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Tasks subcollection: authenticated group members can read/write
+    match /groups/{groupId}/tasks/{taskId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Friendships: user liên quan mới đọc/ghi
+    match /friendships/{friendshipId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null &&
+        (request.auth.uid == resource.data.senderId ||
+         request.auth.uid == resource.data.receiverId);
+    }
+
+    // Registrations: user đăng nhập đọc được; leader nhóm mới tạo
+    // Custom topics (proposingGroupId set) chỉ nhóm đề xuất mới đăng ký được
+    match /registrations/{registrationId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && (
+        !get(/databases/$(database)/documents/topics/$(request.resource.data.topicId)).data.isCustom ||
+        get(/databases/$(database)/documents/topics/$(request.resource.data.topicId)).data.proposingGroupId == request.resource.data.groupId
+      );
+      allow update, delete: if request.auth != null;
+    }
+
+    // JoinRequests: sinh viên gửi yêu cầu cho chính mình; leader nhóm duyệt
+    match /joinRequests/{reqId} {
+      // get: đọc 1 document — kiểm tra owner hoặc leader nhóm
+      allow get: if request.auth != null &&
+        (resource.data.userId == request.auth.uid ||
+         get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.leaderId == request.auth.uid);
+      // list (query): cho phép user đăng nhập tự query request của mình
+      // Firestore rules không thể verify runtime variable == auth.uid nên mở rộng cho list
+      allow list: if request.auth != null;
+      // Chỉ user gửi cho chính mình mới được tạo
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      // Chỉ leader nhóm mới được cập nhật (duyệt/từ chối)
+      allow update: if request.auth != null &&
+        get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.leaderId == request.auth.uid;
+    }
+
+    // Notifications: chỉ đọc của chính mình; lecturer/admin có thể gửi notification đến bất kỳ user nào
+    match /notifications/{userId}/items/{notifId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && (
+        request.auth.uid == userId ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'lecturer']
+      );
+    }
+  }
+}

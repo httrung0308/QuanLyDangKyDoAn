@@ -1,0 +1,59 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.jks
+*.keystore
+key.properties
+firebase-service-account.json
+service-account-key.json
+
+# Flutter and Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+
+# Android and Gradle
+android/.gradle/
+android/local.properties
+android/**/build/
+*.iml
+
+# iOS and macOS generated files
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Pods/
+ios/.symlinks/
+ios/build/
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Flutter/ephemeral/
+macos/Pods/
+macos/build/
+
+# Node, Firebase, and CMS
+node_modules/
+functions/lib/
+functions/.runtimeconfig.json
+.firebase/
+cms/node_modules/
+cms/dist/
+cms/test-results/
+cms/playwright-report/
+
+# Backend generated data
+backend/target/
+backend/environment/postgres/data/
+backend/logs/
+*.log
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
