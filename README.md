@@ -1,111 +1,111 @@
-# Quan Ly Dang Ky Do An
+# Project Registration Management System
 
-Quan Ly Dang Ky Do An la he thong ho tro quan ly dang ky nhom va do an theo hoc phan. Du an gom ung dung Flutter cho sinh vien/giang vien/admin, backend REST API bang Spring Boot, cong thong tin CMS cho nhan su/giang vien, Firebase Functions va bo cau hinh Firebase.
+Project Registration Management System is a full-stack platform for managing course-based project registration workflows. It includes a Flutter client application, a Spring Boot REST API, a React staff CMS, Firebase Cloud Functions, Firebase security rules, and SQL/database assets.
 
-Ung dung tap trung vao cac nghiep vu chinh cua quy trinh lam do an: dang ky tai khoan, quan ly hoc phan, tao nhom, moi/tham gia nhom, de xuat hoac chon de tai, duyet dang ky, giao viec trong nhom, quan ly tai lieu, danh gia cheo, thong bao va theo doi tien do.
+The system is designed for academic project coordination: students form groups, join courses, propose or select topics, register their groups, manage tasks and documents, receive notifications, and submit peer reviews. Lecturers and administrators can supervise courses, topics, groups, registrations, student rosters, and workflow reports from both the mobile app and the staff CMS.
 
-## Vai tro nguoi dung
+## User Roles
 
-- `student`: dang ky tai khoan, xem hoc phan, tao/tham gia nhom, dang ky de tai, quan ly cong viec/tai lieu nhom, danh gia thanh vien.
-- `lecturer`: quan ly hoc phan duoc phu trach, quan ly de tai, duyet de tai/dang ky, theo doi nhom va xuat du lieu phuc vu giang day.
-- `admin`: quan tri he thong, tao tai khoan giang vien, quan ly hoc phan, import danh sach sinh vien, khoa/mo tai khoan, xem dashboard tong quan.
+- `student`: registers an account, views enrolled courses, creates or joins groups, registers topics, manages group tasks/documents, and submits peer reviews.
+- `lecturer`: manages assigned courses, topics, group registration approvals, topic proposals, attachments, group status, and teaching exports.
+- `admin`: manages system-wide courses, lecturer accounts, student rosters, user activation status, dashboards, and staff-level oversight.
 
-## Thanh phan he thong
+## Repository Structure
 
-| Thu muc | Vai tro |
+| Path | Purpose |
 | --- | --- |
-| `lib/` | Ung dung Flutter chinh, chay tren mobile va cac nen tang Flutter ho tro. |
-| `backend/` | Spring Boot REST API, xu ly nghiep vu, xac thuc Firebase ID token, PostgreSQL, Flyway migration. |
-| `cms/` | Staff CMS bang React + Vite + TypeScript cho admin va lecturer. |
-| `functions/` | Firebase Cloud Functions TypeScript, gom API tao tai khoan lecturer va doi mat khau qua Firebase Admin SDK. |
-| `scripts/` | Script khoi tao tai khoan admin Firebase/Firestore lan dau. |
-| `backend/environment/` | Docker Compose cho PostgreSQL va pgAdmin, env mau, Postman collections. |
-| `backend/src/main/resources/db/migration/` | Flyway migrations tao schema va cac thay doi database. |
-| `doan-data.sql` | File SQL du lieu/backup duoc dua kem repo theo yeu cau. |
-| `firestore.rules`, `storage.rules`, `firestore.indexes.json` | Cau hinh Firebase Firestore/Storage. |
+| `lib/` | Main Flutter application for students, lecturers, and admins. |
+| `backend/` | Spring Boot REST API with Firebase authentication, PostgreSQL persistence, and Flyway migrations. |
+| `cms/` | React + Vite + TypeScript staff CMS for admin and lecturer workflows. |
+| `functions/` | Firebase Cloud Functions written in TypeScript. |
+| `scripts/` | One-time Firebase Admin setup scripts. |
+| `backend/environment/` | Local Docker infrastructure for PostgreSQL and pgAdmin, plus Postman collections. |
+| `backend/src/main/resources/db/migration/` | Flyway database schema migrations. |
+| `doan-data.sql` | SQL data/backup file included with the repository. |
+| `firestore.rules`, `storage.rules`, `firestore.indexes.json` | Firebase Firestore and Storage configuration. |
 
-## Cong nghe su dung
+## Technology Stack
 
-- Flutter / Dart SDK `^3.10.7`
-- Provider, Dio, Firebase Auth/Core/Firestore/Storage/Messaging/App Check
-- SQLite local cache (`sqflite`) va co che dong bo khi co mang
+- Flutter and Dart SDK `^3.10.7`
+- Provider, Dio, Firebase Auth, Firestore, Storage, Messaging, and App Check
+- Local SQLite caching with `sqflite`
 - Spring Boot `4.0.5`, Java `21`, Maven Wrapper
 - Spring Security, Spring Data JPA, Validation, Actuator
 - PostgreSQL, Flyway, Testcontainers
-- Firebase Admin SDK, Firebase Cloud Functions Node.js `20`
+- Firebase Admin SDK and Firebase Cloud Functions on Node.js `20`
 - React `19`, Vite `6`, TypeScript, Ant Design, TanStack Query, ECharts
-- Vitest, Playwright, Flutter test, JUnit/Testcontainers
+- Vitest, Playwright, Flutter test, JUnit, and Testcontainers
 
-## Chuc nang chinh
+## Core Features
 
-### Ung dung Flutter
+### Flutter Application
 
-- Dang nhap/dang ky bang Firebase Auth va dong bo ho so nguoi dung voi backend.
-- Quy trinh dang ky nhieu buoc, co ho tro camera/OCR de doc thong tin the sinh vien.
-- Dashboard rieng cho student, lecturer va admin.
-- Xem danh sach hoc phan, chi tiet hoc phan, danh sach de tai va chi tiet de tai.
-- Tao nhom, tham gia nhom bang ma moi/QR, xem nhom dang mo, roi nhom, chuyen truong nhom.
-- Gui/duyet yeu cau tham gia nhom.
-- Dang ky de tai, duyet/tu choi/huy dang ky.
-- Quan ly cong viec nhom, cap nhat trang thai va uu tien.
-- Quan ly tai lieu nhom va tep dinh kem de tai qua Firebase Storage.
-- Ban be, loi moi ket ban va tim kiem nguoi dung.
-- Danh gia cheo thanh vien trong nhom.
-- Thong bao trong ung dung va FCM.
-- Cache offline bang SQLite cho mot so du lieu nghiep vu.
+- Firebase Auth sign-in/sign-up with backend profile synchronization.
+- Multi-step registration flow with camera/OCR support for student card parsing.
+- Role-based dashboards for students, lecturers, and admins.
+- Course list/detail, topic list/detail, and topic registration workflows.
+- Group creation, invite-code/QR joining, open group discovery, leaving groups, and leader transfer.
+- Join request submission and approval.
+- Topic proposal, approval, rejection, and cancellation workflows.
+- Group task management with status and priority updates.
+- Group document metadata and topic attachment handling through Firebase Storage.
+- Friend requests, user search, and friendship management.
+- Peer review submission and review history.
+- In-app notifications and Firebase Cloud Messaging support.
+- Offline-oriented local caching for selected business data.
 
-### Backend Spring Boot
+### Spring Boot Backend
 
-- REST API theo tien to `/api/v1`.
-- Xac thuc stateless bang Firebase ID token trong header `Authorization: Bearer <token>`.
-- Phan quyen bang role luu trong database: `STUDENT`, `LECTURER`, `ADMIN`.
-- Endpoint cong khai: `/api/v1/users/register`, Swagger UI va Actuator health/info.
-- Quan ly user, course, topic, group, registration, join request, task, peer review, friendship, notification.
-- Module admin tao lecturer, import danh sach sinh vien, thong ke dashboard, enable/disable user.
-- Module staff dashboard, theo doi workflow hoc phan, audit nhom, danh sach sinh vien chua co nhom va export du lieu.
-- Migration database bang Flyway tu `backend/src/main/resources/db/migration`.
-- Swagger UI mac dinh tai `http://localhost:8080/swagger-ui.html`.
+- REST API under `/api/v1`.
+- Stateless authentication with Firebase ID tokens via `Authorization: Bearer <token>`.
+- Database-backed authorization using roles: `STUDENT`, `LECTURER`, and `ADMIN`.
+- Public access for `/api/v1/users/register`, Swagger UI, and Actuator health/info.
+- Modules for users, courses, topics, groups, registrations, join requests, tasks, peer reviews, friendships, notifications, admin, and staff workflows.
+- Admin capabilities for lecturer creation, student roster import, dashboard statistics, and user activation control.
+- Staff dashboard APIs for course workflow tracking, group auditing, ungrouped student discovery, and spreadsheet exports.
+- PostgreSQL schema management through Flyway migrations.
+- Swagger UI available at `http://localhost:8080/swagger-ui.html`.
 
 ### Staff CMS
 
-- Giao dien web cho admin va lecturer.
-- Dang nhap qua Firebase Auth, route guard theo role va yeu cau doi mat khau lan dau.
-- Admin dashboard, quan ly hoc phan, import danh sach sinh vien, tao lecturer, quan ly user.
-- Lecturer dashboard, workspace quan ly hoc phan, de tai va nhom.
-- Quan ly de tai: tao/sua/xoa, import Excel, review de tai sinh vien tu de xuat, quan ly attachment.
-- Group oversight: audit nhom theo hoc phan, xem chi tiet nhom, sinh vien chua co nhom, export topics/groups/roster.
+- Web workspace for administrators and lecturers.
+- Firebase Auth login with role guards and first-login password-change handling.
+- Admin dashboard, course management, student roster import, lecturer creation, and user management.
+- Lecturer dashboard and course workspace.
+- Topic management: create, update, delete, import from Excel, review student proposals, and manage attachments.
+- Group oversight: audit groups by course, inspect group details, view ungrouped students, and export topics/groups/rosters.
 
 ### Firebase
 
-- Firebase Auth dung cho dang nhap va ID token.
-- Firebase Storage dung cho tai lieu nhom va tep dinh kem de tai.
-- Firestore/Storage rules nam trong repo.
-- Firebase Functions:
-  - `createLecturerAccount`: admin tao tai khoan lecturer.
-  - `changePassword`: doi mat khau nguoi dung bang Admin SDK.
+- Firebase Auth is used for user authentication and ID tokens.
+- Firebase Storage is used for group documents and topic attachments.
+- Firestore and Storage rules are versioned in the repository.
+- Firebase Functions include:
+  - `createLecturerAccount`: creates lecturer accounts through Firebase Admin SDK.
+  - `changePassword`: updates user passwords through Firebase Admin SDK.
 
-## Yeu cau cai dat
+## Prerequisites
 
 - Git
-- Flutter SDK phu hop Dart `^3.10.7`
+- Flutter SDK compatible with Dart `^3.10.7`
 - JDK `21`
-- Docker va Docker Compose
-- Node.js `20` va npm
-- Firebase CLI neu can deploy Functions/Rules
-- Mot Firebase project va service account key cho backend/scripts
+- Docker and Docker Compose
+- Node.js `20` and npm
+- Firebase CLI for deploying Functions and Firebase rules
+- A Firebase project and service account credentials for backend/scripts
 
-## Cau hinh bao mat
+## Secrets And Local Configuration
 
-Repo khong commit cac file secret. Can tu tao/cap nhat cac file sau tren may local:
+Secret files are intentionally not committed. Create or provide the following files locally:
 
 - `backend/firebase-service-account.json`
-- `scripts/service-account-key.json` hoac bien moi truong `GOOGLE_APPLICATION_CREDENTIALS`
+- `scripts/service-account-key.json` or the `GOOGLE_APPLICATION_CREDENTIALS` environment variable
 - `backend/environment/.env`
 - `cms/.env.local`
 
-Khong dua len GitHub cac file `.env`, service account key, private key, database data folder, build output hoac `node_modules`.
+Never commit `.env` files, service account keys, private keys, database volume data, build output, or `node_modules`.
 
-## Chay database local
+## Local Database
 
 ```bash
 cd backend/environment
@@ -113,84 +113,84 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Neu muon bat pgAdmin:
+To start pgAdmin as well:
 
 ```bash
 docker compose --profile tools up -d
 ```
 
-Database schema duoc backend quan ly bang Flyway. File `doan-data.sql` la SQL snapshot/du lieu kem theo repo; neu can import thu cong, hay dam bao database dang dung dung host/port/user/password trong `.env` truoc khi chay lenh `psql`.
+The backend manages the database schema with Flyway. The `doan-data.sql` file is included as a SQL data/backup snapshot. If you import it manually, make sure your database host, port, user, and password match `backend/environment/.env`.
 
-## Chay backend
+## Backend Setup
 
-Dat service account Firebase cho backend:
+Place the Firebase service account key where the backend expects it:
 
 ```bash
 copy path\to\firebase-service-account.json backend\firebase-service-account.json
 ```
 
-Chay backend:
+Run the backend on Windows:
 
 ```bash
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Tren Linux/macOS:
+Run the backend on Linux/macOS:
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-Mac dinh backend chay tai:
+Default backend endpoints:
 
-- API: `http://localhost:8080/api/v1`
+- API base URL: `http://localhost:8080/api/v1`
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
-- Health: `http://localhost:8080/actuator/health`
+- Health check: `http://localhost:8080/actuator/health`
 
-Cac bien moi truong backend thuong dung:
+Common backend environment variables:
 
 - `POSTGRES_DB`
 - `POSTGRES_USER`
 - `POSTGRES_PASSWORD`
 - `POSTGRES_PORT`
 
-## Chay ung dung Flutter
+## Flutter App Setup
 
 ```bash
 flutter pub get
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
 ```
 
-Neu chay tren Android emulator, thuong dung:
+For Android Emulator:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 ```
 
-Neu chay tren thiet bi that, dung IP may tinh trong cung mang:
+For a physical device, use the computer's LAN IP:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://<LAN_IP>:8080
 ```
 
-Co the truyen nhieu base URL de app tu thu:
+The app can also receive multiple API base URLs and try them in order:
 
 ```bash
 flutter run --dart-define=API_BASE_URLS=http://127.0.0.1:8080,http://<LAN_IP>:8080
 ```
 
-## Chay Staff CMS
+## Staff CMS Setup
 
-Tao file cau hinh:
+Create the local environment file:
 
 ```bash
 cd cms
 copy .env.example .env.local
 ```
 
-Cap nhat `.env.local`:
+Update `cms/.env.local`:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api/v1
@@ -200,14 +200,14 @@ VITE_FIREBASE_PROJECT_ID=...
 VITE_FIREBASE_APP_ID=...
 ```
 
-Chay CMS:
+Run the CMS:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build production:
+Build for production:
 
 ```bash
 npm run build
@@ -221,21 +221,23 @@ npm install
 npm run build
 ```
 
-Deploy khi da dang nhap Firebase CLI va chon dung project:
+Deploy after logging in with Firebase CLI and selecting the correct project:
 
 ```bash
 firebase deploy --only functions
 ```
 
-Deploy Firestore/Storage rules neu can:
+Deploy Firestore and Storage rules:
 
 ```bash
 firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
 
-## Khoi tao admin lan dau
+## Initial Admin Account
 
-Script trong `scripts/init-admin.js` dung Firebase Admin SDK de tao/cap nhat tai khoan admin va Firestore document tuong ung.
+The `scripts/init-admin.js` script uses Firebase Admin SDK to create or update the first admin account and its Firestore profile document.
+
+Windows:
 
 ```bash
 cd scripts
@@ -244,7 +246,7 @@ set GOOGLE_APPLICATION_CREDENTIALS=.\service-account-key.json
 npm run init-admin
 ```
 
-Tren Linux/macOS:
+Linux/macOS:
 
 ```bash
 cd scripts
@@ -253,9 +255,9 @@ export GOOGLE_APPLICATION_CREDENTIALS=./service-account-key.json
 npm run init-admin
 ```
 
-Nen doi mat khau mac dinh va thong tin admin sau khi khoi tao.
+Change the default admin credentials after initial setup.
 
-## Kiem thu
+## Testing
 
 Backend:
 
@@ -287,7 +289,7 @@ cd functions
 npm run build
 ```
 
-## Cau truc API noi bat
+## Notable API Areas
 
 - `POST /api/v1/users/register`
 - `GET/PATCH /api/v1/users/me`
@@ -307,23 +309,23 @@ npm run build
 - `GET /api/v1/staff/courses/{courseId}/exports/groups`
 - `GET /api/v1/staff/courses/{courseId}/exports/roster`
 
-Xem day du va thu API bang Swagger UI sau khi backend chay: `http://localhost:8080/swagger-ui.html`.
+For the full API contract, start the backend and open `http://localhost:8080/swagger-ui.html`.
 
-## Ghi chu du lieu
+## Data Notes
 
-- Schema chinh nam trong Flyway migrations `V1` den `V18`.
-- `backend/environment/doan.backup` va `doan-data.sql` la du lieu/backup kem theo project.
-- Neu import snapshot vao database da co migration, can can than voi duplicate schema/data.
-- Thu muc `backend/environment/postgres/data/` la volume local va khong duoc commit.
+- The primary schema is maintained through Flyway migrations `V1` through `V18`.
+- `backend/environment/doan.backup` and `doan-data.sql` are project data/backup assets.
+- Be careful when importing SQL snapshots into a database that already has migrated schema/data.
+- `backend/environment/postgres/data/` is a local Docker volume and must not be committed.
 
-## Git hygiene
+## Git Hygiene
 
-`.gitignore` goc da loai tru cac thanh phan sinh tu dong va file nhay cam:
+The root `.gitignore` excludes generated files and sensitive assets, including:
 
-- `.env`, `.env.local`, `.env.*` tru `.env.example`
-- service account/private key
+- `.env`, `.env.local`, and `.env.*` except `.env.example`
+- service account files and private keys
 - `node_modules/`
-- Flutter/Android/iOS build output
-- Maven target
-- Postgres data volume
-- test report/cache
+- Flutter, Android, and iOS build output
+- Maven `target/`
+- PostgreSQL data volumes
+- test reports and caches
